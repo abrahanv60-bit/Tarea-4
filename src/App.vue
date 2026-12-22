@@ -5,6 +5,7 @@ import PostsView from '@/views/PostsView.vue'
 import AlbumsView from '@/views/AlbumsView.vue'
 import CommentsView from '@/views/CommentsView.vue'
 import PhotosView from '@/views/PhotosView.vue'
+import TodosView from '@/views/TodosView.vue'
 import UsersView from '@/views/UsersView.vue'
 
 const modules = [
@@ -28,6 +29,8 @@ const activeView = computed(() => {
       return CommentsView
     case 'Photos':
       return PhotosView
+    case 'Todos':
+      return TodosView
     case 'Users':
       return UsersView
     default:

@@ -4,12 +4,12 @@ import { onMounted, ref } from 'vue'
 import { useAlbums } from '@/composables/useAlbums'
 import type { Album, AlbumPayload } from '@/services/albumsService'
 
-import AlbumCard from '@/components/posts/albums/AlbumCard.vue'
-import AlbumDeleteModal from '@/components/posts/albums/AlbumDeleteModal.vue'
-import AlbumFilters from '@/components/posts/albums/AlbumFilters.vue'
-import AlbumFormModal from '@/components/posts/albums/AlbumFormModal.vue'
-import AlbumPagination from '@/components/posts/albums/AlbumPagination.vue'
-import AlbumToast from '@/components/posts/albums/AlbumToast.vue'
+import AlbumCard from '@/components/albums/AlbumCard.vue'
+import AlbumDeleteModal from '@/components/albums/AlbumDeleteModal.vue'
+import AlbumFilters from '@/components/albums/AlbumFilters.vue'
+import AlbumFormModal from '@/components/albums/AlbumFormModal.vue'
+import AlbumPagination from '@/components/albums/AlbumPagination.vue'
+import AlbumToast from '@/components/albums/AlbumToast.vue'
 
 const {
   loading,

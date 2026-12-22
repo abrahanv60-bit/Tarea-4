@@ -1,0 +1,186 @@
+<script setup lang="ts">
+import { onMounted, onUnmounted, reactive, watch } from 'vue'
+import type { Todo, TodoPayload } from '@/services/todosService'
+
+const props = defineProps<{
+  open: boolean
+  todo: Todo | null
+  submitting?: boolean
+}>()
+
+const emit = defineEmits<{
+  close: []
+  submit: [payload: TodoPayload]
+}>()
+
+const form = reactive({
+  userId: 1,
+  title: '',
+  completed: false,
+})
+
+const formErrors = reactive({
+  userId: '',
+  title: '',
+})
+
+function resetErrors() {
+  formErrors.userId = ''
+  formErrors.title = ''
+}
+
+watch(
+  () => [props.open, props.todo] as const,
+  ([isOpen, todo]) => {
+    if (!isOpen) return
+    form.userId = todo?.userId ?? 1
+    form.title = todo?.title ?? ''
+    form.completed = todo?.completed ?? false
+    resetErrors()
+  },
+  { immediate: true },
+)
+
+function validate(): boolean {
+  resetErrors()
+  let valid = true
+
+  if (!Number.isInteger(form.userId) || form.userId < 1) {
+    formErrors.userId = 'Ingresa un ID de usuario válido (número entero mayor o igual a 1).'
+    valid = false
+  }
+
+  if (form.title.trim().length < 3) {
+    formErrors.title = 'El título es obligatorio y debe tener al menos 3 caracteres.'
+    valid = false
+  }
+
+  return valid
+}
+
+function handleSubmit() {
+  if (!validate()) return
+  emit('submit', {
+    userId: Number(form.userId),
+    title: form.title.trim(),
+    completed: form.completed,
+  })
+}
+
+function handleClose() {
+  if (props.submitting) return
+  emit('close')
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && props.open) {
+    handleClose()
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', handleKeydown))
+onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
+</script>
+
+<template>
+  <div
+    v-if="open"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="todo-form-modal-title"
+    @click.self="handleClose"
+  >
+    <div class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+      <div class="mb-5 flex items-center justify-between gap-3">
+        <h2 id="todo-form-modal-title" class="text-lg font-semibold text-slate-900">
+          {{ todo ? `Editar tarea #${todo.id}` : 'Crear nueva tarea' }}
+        </h2>
+        <button
+          type="button"
+          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+          aria-label="Cerrar modal"
+          :disabled="submitting"
+          @click="handleClose"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form class="space-y-4" novalidate @submit.prevent="handleSubmit">
+        <div class="space-y-1.5">
+          <label for="todo-user-id" class="block text-sm font-medium text-slate-700">
+            ID de usuario
+          </label>
+          <input
+            id="todo-user-id"
+            v-model.number="form.userId"
+            type="number"
+            min="1"
+            step="1"
+            class="w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-slate-900 transition focus:ring-2 focus:outline-none"
+            :class="
+              formErrors.userId
+                ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20'
+                : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/20'
+            "
+            required
+          />
+          <p v-if="formErrors.userId" class="text-xs font-medium text-rose-600">
+            {{ formErrors.userId }}
+          </p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="todo-title" class="block text-sm font-medium text-slate-700">Título</label>
+          <input
+            id="todo-title"
+            v-model="form.title"
+            type="text"
+            class="w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 transition focus:ring-2 focus:outline-none"
+            :class="
+              formErrors.title
+                ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20'
+                : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/20'
+            "
+            placeholder="Describe la tarea por realizar"
+            required
+          />
+          <p v-if="formErrors.title" class="text-xs font-medium text-rose-600">
+            {{ formErrors.title }}
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2.5 pt-1">
+          <input
+            id="todo-completed"
+            v-model="form.completed"
+            type="checkbox"
+            class="h-4 w-4 cursor-pointer rounded border-slate-300 text-indigo-600 accent-indigo-600 focus:ring-2 focus:ring-indigo-500"
+          />
+          <label for="todo-completed" class="cursor-pointer text-sm font-medium text-slate-700">
+            Marcar como completada
+          </label>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button
+            type="button"
+            class="inline-flex cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            :disabled="submitting"
+            @click="handleClose"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="inline-flex cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            :disabled="submitting"
+          >
+            {{ submitting ? 'Guardando...' : todo ? 'Guardar cambios' : 'Crear tarea' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</template>
