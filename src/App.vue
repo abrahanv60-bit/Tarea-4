@@ -1,10 +1,10 @@
-
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 
 import PostsView from '@/views/PostsView.vue'
 import AlbumsView from '@/views/AlbumsView.vue'
 import CommentsView from '@/views/CommentsView.vue'
+import PhotosView from '@/views/PhotosView.vue'
 import UsersView from '@/views/UsersView.vue'
 
 const modules = [
@@ -26,6 +26,8 @@ const activeView = computed(() => {
       return AlbumsView
     case 'Comments':
       return CommentsView
+    case 'Photos':
+      return PhotosView
     case 'Users':
       return UsersView
     default:
