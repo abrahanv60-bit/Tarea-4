@@ -2,7 +2,10 @@
 import { ref, computed } from 'vue'
 
 import PostsView from '@/views/PostsView.vue'
+import AlbumsView from '@/views/AlbumsView.vue'
+import CommentsView from '@/views/CommentsView.vue'
 import PhotosView from '@/views/PhotosView.vue'
+import UsersView from '@/views/UsersView.vue'
 
 const modules = [
   { name: 'Posts', label: 'Publicaciones' },
@@ -13,14 +16,22 @@ const modules = [
   { name: 'Users', label: 'Usuarios' },
 ]
 
-const activeModule = ref('Photos') // cambia a 'Albums' si quieres respetar el default del equipo
+const activeModule = ref('Albums')
 
 const activeView = computed(() => {
   switch (activeModule.value) {
     case 'Posts':
       return PostsView
+    case 'Albums':
+      return AlbumsView
+    case 'Comments':
+      return CommentsView
     case 'Photos':
       return PhotosView
+    case 'Users':
+      return UsersView
+    default:
+      return AlbumsView
   }
 })
 </script>
