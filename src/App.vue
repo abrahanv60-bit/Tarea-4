@@ -5,6 +5,7 @@ import { ref, computed } from 'vue'
 import PostsView from '@/views/PostsView.vue'
 import AlbumsView from '@/views/AlbumsView.vue'
 import CommentsView from '@/views/CommentsView.vue'
+import UsersView from '@/views/UsersView.vue'
 
 const modules = [
   { name: 'Posts', label: 'Publicaciones' },
@@ -25,6 +26,8 @@ const activeView = computed(() => {
       return AlbumsView
     case 'Comments':
       return CommentsView
+    case 'Users':
+      return UsersView
     default:
       return AlbumsView
   }
